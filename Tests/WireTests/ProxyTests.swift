@@ -25,6 +25,8 @@ final class ProxyTests: XCTestCase {
         let mac = try WebProxy(role: .desktop(bridge: phone.boundPort), port: 0, code: "12345679")
         defer { mac.stop(); phone.stop() }
         let browser = try ProxySocket.dial("", port: mac.boundPort, loopback: true)
+        XCTAssertNoThrow(try WebProxy.checkCode("12345678", port: phone.boundPort))
+        XCTAssertThrowsError(try WebProxy.checkCode("12345679", port: phone.boundPort))
         XCTAssertTrue(try browser.read().starts(with: Data("HTTP/1.1 502".utf8)))
     }
 

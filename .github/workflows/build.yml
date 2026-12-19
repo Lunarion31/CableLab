@@ -10,5 +10,16 @@ jobs:
       - run: swift test
       - run: brew install xcodegen
       - run: xcodegen generate
-      - run: xcodebuild -project CableLab.xcodeproj -scheme CableMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project CableLab.xcodeproj -scheme CableMac -configuration Release -destination 'generic/platform=macOS' -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual build
       - run: xcodebuild -project CableLab.xcodeproj -scheme CablePhone -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Package Mac app
+        run: |
+          app=DerivedData/Build/Products/Release/CableMac.app
+          codesign --verify --deep --strict "$app"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/CableMac"
+          ditto -c -k --keepParent "$app" CableMac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CableMac-universal
+          path: CableMac.zip
+          if-no-files-found: error

@@ -73,6 +73,17 @@ final class WebProxy {
         lock.unlock()
     }
 
+    static func checkCode(_ code: String, port: UInt16) throws {
+        let bridge = try ProxySocket.dial("127.0.0.1", port: port, loopback: true)
+        try authenticate(bridge, secret: Data(code.utf8))
+    }
+
+    private static func authenticate(_ bridge: ProxySocket, secret: Data) throws {
+        guard secret.count == 8 else { throw ProxyError.invalid }
+        try bridge.sendAll(secret)
+        guard try bridge.read(1) == Data([1]) else { throw ProxyError.invalid }
+    }
+
     private func handle(_ client: ProxySocket) {
         var started = false
         do {
@@ -83,8 +94,7 @@ final class WebProxy {
                 let bridge = try ProxySocket.dial("127.0.0.1", port: port, loopback: true)
                 try register(bridge)
                 defer { release(bridge) }
-                try bridge.sendAll(secret)
-                guard try bridge.read(1) == Data([1]) else { throw ProxyError.invalid }
+                try Self.authenticate(bridge, secret: secret)
                 started = true
                 report("Phone accepted browser connection")
                 try ProxySocket.relay(client, bridge)
