@@ -1,0 +1,14 @@
+name: CableLab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project CableLab.xcodeproj -scheme CableMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project CableLab.xcodeproj -scheme CablePhone -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

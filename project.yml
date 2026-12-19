@@ -1,0 +1,40 @@
+name: CableLab
+options:
+  deploymentTarget:
+    iOS: "16.0"
+    macOS: "13.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  CableMac:
+    type: application
+    platform: macOS
+    sources: [Apps, Sources/Wire]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.CableLab.mac
+        ENABLE_APP_SANDBOX: NO
+  CablePhone:
+    type: application
+    platform: iOS
+    sources: [Apps, Sources/Wire]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.CableLab.phone
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  CableMac:
+    build:
+      targets:
+        CableMac: all
+  CablePhone:
+    build:
+      targets:
+        CablePhone: all
