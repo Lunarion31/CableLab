@@ -17,6 +17,7 @@ struct Dashboard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label("CableLab", systemImage: "cable.connector").font(.largeTitle.bold())
+            ProxyPanel()
             HStack {
                 Circle().fill(session.connected ? Color.green : Color.orange).frame(width: 10, height: 10)
                 Text(session.status)
@@ -24,7 +25,7 @@ struct Dashboard: View {
             Text("Completed exchanges including heartbeats · \(session.completed)")
                 .font(.caption.monospacedDigit())
             #if os(macOS)
-            Text("Start iproxy -l 23456:23456 and keep the iPhone app open.")
+            Text("Start iproxy -l 23456:23456 23457:23457 and keep the iPhone app open.")
             HStack {
                 Button("Latency") { session.job = .latency }
                 Button("Throughput") { session.job = .throughput }
